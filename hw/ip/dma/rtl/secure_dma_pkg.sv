@@ -2,10 +2,10 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
-package dma_pkg;
+package secure_dma_pkg;
   // Create a type to be exposed for the inter_signal_list in the HJSON definition
   // This type is needed since regtool cannot evaluate parameters defined in the HJSON
-  typedef logic [dma_reg_pkg::NumIntClearSources-1:0] lsio_trigger_t;
+  typedef logic [secure_dma_reg_pkg::NumIntClearSources-1:0] lsio_trigger_t;
 
   // Possible error bits the DMA can raise
   typedef enum logic [4:0] {

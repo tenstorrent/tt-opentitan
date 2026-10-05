@@ -2,12 +2,13 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
-`include "prim_assert.sv"
 
-module dma
+module secure_dma
   import tlul_pkg::*;
-  import dma_pkg::*;
-  import dma_reg_pkg::*;
+
+  `include "prim_assert.sv"
+  import secure_dma_pkg::*;
+  import secure_dma_reg_pkg::*;
 #(
   parameter logic [NumAlerts-1:0]           AlertAsyncOn              = {NumAlerts{1'b1}},
   // Number of cycles of differential skew to be tolerated on the alert signal
@@ -45,8 +46,8 @@ module dma
   input   tlul_pkg::tl_d2h_t                        host_tl_h_i,
   output  tlul_pkg::tl_h2d_t                        host_tl_h_o,
   // System port
-  input  dma_pkg::sys_rsp_t                         sys_i,
-  output dma_pkg::sys_req_t                         sys_o
+  input  secure_dma_pkg::sys_rsp_t                         sys_i,
+  output secure_dma_pkg::sys_req_t                         sys_o
 );
   import prim_mubi_pkg::*;
   import prim_sha2_pkg::*;
@@ -59,8 +60,8 @@ module dma
   localparam int unsigned NR_SHA_DIGEST_ELEMENTS  = 16;
 
   // Flopped bus for SYS interface
-  dma_pkg::sys_req_t sys_req_d;
-  dma_pkg::sys_rsp_t sys_resp_q;
+  secure_dma_pkg::sys_req_t sys_req_d;
+  secure_dma_pkg::sys_rsp_t sys_resp_q;
 
   // Signals for both TL interfaces
   logic                       dma_host_tlul_req_valid,    dma_ctn_tlul_req_valid;
@@ -140,6 +141,17 @@ module dma
     .q_o   ( sw_reg_wr2 )
   );
 
+  // delay error.q by one cycle to match delay of error.qe
+  logic status_error_wr;
+  prim_flop #(
+    .Width(1)
+  ) aff_reg_status_error_wr (
+    .clk_i ( clk_i      ),
+    .rst_ni( rst_ni     ),
+    .d_i   ( reg2hw.status.error.q  ),
+    .q_o   ( status_error_wr )
+  );
+
   // Stretch out CR writes to make sure new value can propagate through logic
   logic sw_reg_wr_extended;
   assign sw_reg_wr_extended = sw_reg_wr || sw_reg_wr1 || sw_reg_wr2;
@@ -161,11 +173,11 @@ module dma
   logic reg_intg_error;
   // SEC_CM: BUS.INTEGRITY
   // SEC_CM: RANGE.CONFIG.REGWEN_MUBI
-  dma_reg_top #(
+  secure_dma_reg_top #(
     .EnableRacl       ( EnableRacl       ),
     .RaclErrorRsp     ( RaclErrorRsp     ),
     .RaclPolicySelVec ( RaclPolicySelVec )
-  ) u_dma_reg (
+  ) u_secure_dma_reg (
     .clk_i     ( clk_i          ),
     .rst_ni    ( rst_ni         ),
     .tl_i      ( tl_d_i         ),
@@ -1142,7 +1154,6 @@ module dma
                            (ctrl_state_q == DmaShaFinalize);
 
 
-
   // Calculate the number of bytes remaining until the end of the current chunk.
   // Note that the total transfer size may be a non-integral multiple of the programmed chunk size,
   // so we must consider the `total_data_size` here too; this is important in determining the
@@ -1320,7 +1331,7 @@ module dma
     end
 
     // Clear the error code if the error flag is cleared (RW1C)
-    if (reg2hw.status.error.qe & reg2hw.status.error.q) begin
+    if (reg2hw.status.error.qe & status_error_wr) begin
       // Clear all errors
       hw2reg.error_code.src_addr_error.de = 1'b1;
       hw2reg.error_code.dst_addr_error.de = 1'b1;
@@ -1552,7 +1563,7 @@ module dma
   `OCAH_OT_ASSERT_KNOWN(SysValidKnownO_A, sys_o.vld_vec)
 
   // Alert assertions for reg_we onehot check
-  `OCAH_OT_ASSERT_PRIM_REG_WE_ONEHOT_ERROR_TRIGGER_ALERT(RegWeOnehotCheck_A, u_dma_reg, alert_tx_o[0])
+  `OCAH_OT_ASSERT_PRIM_REG_WE_ONEHOT_ERROR_TRIGGER_ALERT(RegWeOnehotCheck_A, u_secure_dma_reg, alert_tx_o[0])
 
   // Handshake interrupt enable register must be expanded if there are more than 32 handshake
   // trigger wires
