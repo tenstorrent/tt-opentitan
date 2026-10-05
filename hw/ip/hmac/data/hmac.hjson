@@ -94,7 +94,7 @@
     { name:    "NumKeyWords",
       type:    "int",
       default: "32",
-      desc:    "Number of words for key",
+      desc:    "Number of words for key. Deprecated: KEY path is for DV only; production uses key manager sideload.",
       local:   "true"
     }
   ],
@@ -227,7 +227,7 @@
         }
         { bits: "4",
           name: "key_swap",
-          desc: '''Key register byte swap.
+          desc: '''Key register byte swap (deprecated: KEY path is for DV only; production uses key manager sideload).
 
                 If 1 the endianness of each KEY_* register is swapped. Default value (value 0) is big endian representation of the KEY_* CSRs.
                 ''',
@@ -440,7 +440,7 @@
     }
     { multireg: {
         name: "KEY",
-        desc: '''HMAC Secret Key
+        desc: '''HMAC Secret Key (deprecated: KEY path is for DV only; production uses key manager sideload).
 
               HMAC using SHA-2 256/384/512 assumes any hashed secret key length up to the block size, thus capped at 1024-bit.
               !!key_length determines how many of these registers are relevant for the HMAC operation. Order of the secret key is:
