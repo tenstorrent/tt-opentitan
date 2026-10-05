@@ -4,7 +4,6 @@
 //
 // Keccak state read
 
-`include "prim_assert.sv"
 
 module kmac_staterd
   import kmac_pkg::*;

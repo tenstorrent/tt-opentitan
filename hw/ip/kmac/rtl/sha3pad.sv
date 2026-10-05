@@ -4,10 +4,11 @@
 //
 // SHA3 padding logic
 
-`include "prim_assert.sv"
 
 module sha3pad
   import sha3_pkg::*;
+
+    `include "prim_assert.sv"
 #(
   parameter  bit EnMasking = 0,
   localparam int Share = (EnMasking) ? 2 : 1

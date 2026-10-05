@@ -6,10 +6,11 @@
 //
 // This module converts TL-UL interface into MSG_FIFO interface used in KMAC.
 
-`include "prim_assert.sv"
 
 module kmac_msgfifo
   import kmac_pkg::*;
+
+    `include "prim_assert.sv"
 #(
   // OutWidth is MsgFIFO data width. prim_packer converts InW to OutW prior to
   // pushing to MsgFIFO

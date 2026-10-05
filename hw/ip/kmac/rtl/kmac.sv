@@ -4,10 +4,11 @@
 //
 // KMAC/SHA3
 
-`include "prim_assert.sv"
 
 module kmac
   import kmac_pkg::*;
+
+  `include "prim_assert.sv"
   import kmac_reg_pkg::*;
 #(
   // EnMasking: Enable masking security hardening inside keccak_round
@@ -257,7 +258,7 @@ module kmac
   logic reg2msgfifo_process, msgfifo2kmac_process, kmac2sha3_process;
 
 
-  // Secret Key signals
+  // Secret Key signals (deprecated: SW key path is for DV only; production uses key manager sideload)
   logic [MaxKeyLen-1:0] sw_key_data_reg [SwKeyShare];
   logic [MaxKeyLen-1:0] sw_key_data [Share];
   key_len_e             sw_key_len;
@@ -481,8 +482,9 @@ module kmac
   assign hw2reg.cfg_regwen.d = engine_stable;
 
   // Secret Key
+  // Deprecated: SW key path is for DV only; production uses key manager sideload.
   // Secret key is defined as external register. So the logic latches when SW
-  // writes to KEY_SHARE0 , KEY_SHARE1 registers.
+  // writes to KEY_SHARE0, KEY_SHARE1 registers.
   // SEC_CM: SW_KEY.KEY.MASKING
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
