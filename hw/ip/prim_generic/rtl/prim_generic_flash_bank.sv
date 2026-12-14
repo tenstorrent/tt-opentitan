@@ -42,12 +42,6 @@ module prim_generic_flash_bank #(
   input                                           flash_power_down_h_i
 );
 
-  `ifdef SYNTHESIS
-    localparam int ReadLatency   = 1;
-    localparam int ProgLatency   = 50;
-    localparam int EraseLatency  = 200;
-
-  `else
     int ReadLatency   = 1;
     int ProgLatency   = 50;
     int EraseLatency  = 200;
@@ -67,7 +61,6 @@ module prim_generic_flash_bank #(
       $display("%m: ReadLatency:%0d ProgLatency:%0d EraseLatency:%0d",
                ReadLatency, ProgLatency, EraseLatency);
     end
-  `endif
 
   // Emulated flash macro values
   localparam int BkEraseCycles = 2000;

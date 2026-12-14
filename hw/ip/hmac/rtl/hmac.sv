@@ -4,10 +4,11 @@
 //
 // HMAC/SHA-2 256/384/512
 
-`include "prim_assert.sv"
 
 module hmac
   import prim_sha2_pkg::*;
+
+  `include "prim_assert.sv"
   import hmac_reg_pkg::*;
 #(
   parameter logic [NumAlerts-1:0] AlertAsyncOn = {NumAlerts{1'b1}},
@@ -19,6 +20,9 @@ module hmac
 
   input  tlul_pkg::tl_h2d_t tl_i,
   output tlul_pkg::tl_d2h_t tl_o,
+
+  // Key sideload interface from Key Manager
+  input  keymgr_pkg::hw_key_req_t keymgr_key_i,
 
   input  prim_alert_pkg::alert_rx_t [NumAlerts-1:0] alert_rx_i,
   output prim_alert_pkg::alert_tx_t [NumAlerts-1:0] alert_tx_o,
@@ -41,6 +45,11 @@ module hmac
   tlul_pkg::tl_d2h_t  tl_win_d2h;
 
   logic [1023:0] secret_key, secret_key_d;
+
+  // Key sideload: XOR the two 256-bit key shares, MSB-justified in 1024-bit field.
+  // Deprecated: when keymgr_key_i.valid=0, SW KEY registers are used (DV only).
+  wire [1023:0] sideload_key = {(keymgr_key_i.key[0] ^ keymgr_key_i.key[1]), 768'b0};
+  wire [1023:0] key_to_core  = keymgr_key_i.valid ? sideload_key : secret_key;
 
   // Logic will support key length <= block size
   // Will default to key length = block size, if key length > block size or unsupported value
@@ -580,11 +589,11 @@ module hmac
 
   // TL ADAPTER SRAM
   tlul_adapter_sram #(
-    .SramAw (9),
-    .SramDw (32),
-    .Outstanding (1),
-    .ByteAccess  (1),
-    .ErrOnRead   (1)
+    .SRAM_AW (9),
+    .SRAM_DW (32),
+    .OUTSTANDING (1),
+    .BYTE_ACCESS (1),
+    .ERR_ON_READ (1)
   ) u_tlul_adapter (
     .clk_i,
     .rst_ni,
@@ -687,7 +696,7 @@ module hmac
   hmac_core u_hmac (
     .clk_i,
     .rst_ni,
-    .secret_key_i  (secret_key),
+    .secret_key_i  (key_to_core),
     .hmac_en_i     (hmac_en),
     .digest_size_i (digest_size),
     .key_length_i  (key_length),

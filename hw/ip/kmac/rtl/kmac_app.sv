@@ -12,10 +12,11 @@
 // compile-time and only a one-shot digest can be retrieved. A dynamic interface can send the
 // desired hashing configuration at run time and supports XOF operation.
 
-`include "prim_assert.sv"
 
 module kmac_app
   import kmac_pkg::*;
+
+    `include "prim_assert.sv"
 #(
   // App specific configs are defined in kmac_pkg
   parameter  bit          EnMasking          = 1'b0,
@@ -28,7 +29,7 @@ module kmac_app
   input clk_i,
   input rst_ni,
 
-  // Secret Key from register
+  // Secret Key from register (deprecated: SW key path is for DV only; production uses sideload)
   input [MaxKeyLen-1:0] reg_key_data_i[Share],
   input key_len_e       reg_key_len_i,
 

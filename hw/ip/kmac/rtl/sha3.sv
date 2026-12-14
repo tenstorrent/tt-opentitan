@@ -6,10 +6,11 @@
 //
 // It instantiates a keccak_round with 1600 bits of the state.
 
-`include "prim_assert.sv"
 
 module sha3
   import sha3_pkg::*;
+
+    `include "prim_assert.sv"
 #(
   // Enable Masked Keccak if 1
   parameter  bit EnMasking = 0,

@@ -4,10 +4,11 @@
 //
 // KMAC Entropy Generation module
 
-`include "prim_assert.sv"
 
 module kmac_entropy
   import kmac_pkg::*;
+
+  `include "prim_assert.sv"
   import kmac_reg_pkg::*;
 #(
   parameter lfsr_perm_t RndCnstLfsrPerm = RndCnstLfsrPermDefault,

@@ -33,10 +33,11 @@
 // data of the DOM multipliers when also providing fresh randomness and vice
 // versa. Updating one without the other could lead to undesired SCA leakage.
 
-`include "prim_assert.sv"
 
 module keccak_round
   import prim_mubi_pkg::*;
+
+    `include "prim_assert.sv"
 #(
   parameter int Width = 1600, // b= {25, 50, 100, 200, 400, 800, 1600}
 

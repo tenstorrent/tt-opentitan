@@ -41,10 +41,11 @@
 // 2. Kmac Prefix
 // * sideload & key_valid -> Checker in kmac_core
 
-`include "prim_assert.sv"
 
 module kmac_errchk
   import kmac_pkg::*;
+
+  `include "prim_assert.sv"
   import sha3_pkg::sha3_mode_e;
   import sha3_pkg::keccak_strength_e;
 #(
