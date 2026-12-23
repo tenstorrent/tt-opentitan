@@ -5,10 +5,11 @@
 // This module is the single round keccak permutation module
 // It supports Keccak with up to 1600b of state
 
-`include "prim_assert.sv"
 
 module keccak_2share
   import prim_mubi_pkg::*;
+
+    `include "prim_assert.sv"
 #(
   parameter int Width = 1600, // b= {25, 50, 100, 200, 400, 800, 1600}
 

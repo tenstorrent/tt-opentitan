@@ -2,10 +2,10 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
-package dma_pkg;
+package secure_dma_pkg;
   // Create a type to be exposed for the inter_signal_list in the HJSON definition
   // This type is needed since regtool cannot evaluate parameters defined in the HJSON
-  typedef logic [dma_reg_pkg::NumIntClearSources-1:0] lsio_trigger_t;
+  typedef logic [secure_dma_reg_pkg::NumIntClearSources-1:0] lsio_trigger_t;
 
   // Possible error bits the DMA can raise
   typedef enum logic [4:0] {
@@ -36,12 +36,14 @@ package dma_pkg;
     SocSystemAddr  = 4'h9
   } asid_encoding_e;
 
-  // Supported opcodes by the DMA
+  // Supported opcodes by the DMA. OpcZero writes zeros to the destination and never reads the
+  // source.
   typedef enum logic [3:0] {
     OpcCopy   = 4'h0,
     OpcSha256 = 4'h1,
     OpcSha384 = 4'h2,
-    OpcSha512 = 4'h3
+    OpcSha512 = 4'h3,
+    OpcZero   = 4'h4
   } opcode_e;
 
   // Named bit definitions for the SRC_ and DST_CTRL register for convenience

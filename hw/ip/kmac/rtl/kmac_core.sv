@@ -4,10 +4,11 @@
 //
 // KMAC control and padding logic
 
-`include "prim_assert.sv"
 
 module kmac_core
   import kmac_pkg::*;
+
+    `include "prim_assert.sv"
 #(
   // EnMasking: Enable masking security hardening inside keccak_round
   // If it is enabled, the result digest will be two set of 1600bit.

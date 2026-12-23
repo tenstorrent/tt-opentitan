@@ -5,7 +5,6 @@
 // Reduced KMAC/SHA3 core including PRNG but without TL-UL interface. This module is suitable for
 // SCA using e.g. PROLEAD.
 
-`include "prim_assert.sv"
 
 module kmac_reduced
   import kmac_pkg::*;

@@ -344,9 +344,9 @@ Used to lock the DMA enabled memory range configuration registers.
 
 ### RANGE_REGWEN . regwen
 Used by firmware to lock the DMA enabled memory range configuration registers from further modification.
-Once this register is set to kMultiBitBool4False, it can only be set to kMultiBitBool4True through a reset event.
-
-Default Value = kMultiBitBool4True -> Unlocked at reset.
+The range registers are writable only while this field reads kMultiBitBool4True (0x6), its reset value.
+A write from the reset value stores the written value, so writing kMultiBitBool4False (0x9) reads back 0x9, and any value other than 0x6 locks the range.
+After that, writes can only clear bits 1 and 2 and set bits 0 and 3, so the field cannot return to kMultiBitBool4True before a reset.
 
 ## CFG_REGWEN
 Indicates whether the configuration registers are locked because the DMA controller is operating.
@@ -482,8 +482,8 @@ Control register for DMA data movement.
 ### CONTROL . go
 Setting this bit triggers the DMA operation.
 For normal operation, the DMA engine clears the `go` bit automatically after the configured operation is complete.
-For Hardware handshake operation, DMA engine does not auto clear the Go bit.
-Firmware shall clear the Go bit when it intends to stop the hardware handshake operation.
+For hardware handshake operation, the DMA engine keeps the `go` bit set across chunks and clears it, setting `status.done`, once `total_data_size` bytes have been transferred.
+Firmware clears the `go` bit to stop the hardware handshake operation earlier.
 
 ### CONTROL . abort
 Aborts the DMA operation if this bit is set.
@@ -539,8 +539,8 @@ Defines the addressing behavior of the DMA for the source address.
 |  Bits  |  Type  |  Reset  | Name      | Description                                                                                                                                                                                                    |
 |:------:|:------:|:-------:|:----------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 |  31:2  |        |         |           | Reserved                                                                                                                                                                                                       |
-|   1    |   rw   |   0x0   | wrap      | When 0: Chunks occupy contiguous ascending addresses. When 1: Source address wraps back to the starting address when finishing a chunk.                                                                        |
-|   0    |   rw   |   0x0   | increment | Defines the increment behavior after every DMA read. When 0: Source address is not changed. All reads are done from the same address. When 1: Source address is incremented by transfer_width after each read. |
+|   1    |   rw   |   0x0   | wrap      | When 0: each chunk starts where the previous one ended: with INCREMENT = 0, SRC_ADDR_LO/HI advance by CHUNK_DATA_SIZE after each chunk; with INCREMENT = 1, reads continue ascending from the end of the previous chunk. When 1: every chunk starts at SRC_ADDR_LO/HI. Set INCREMENT = 0 and WRAP = 1 to read every chunk from one fixed address, such as a peripheral FIFO. |
+|   0    |   rw   |   0x0   | increment | Defines the address step within a chunk. When 0: every read of a chunk uses the chunk's start address. When 1: each read is transfer_width bytes above the previous one. WRAP sets where the next chunk starts. |
 
 ## DST_CONFIG
 Defines the addressing behavior of the DMA for the destination address.
@@ -558,8 +558,8 @@ Defines the addressing behavior of the DMA for the destination address.
 |  Bits  |  Type  |  Reset  | Name      | Description                                                                                                                                                                                                               |
 |:------:|:------:|:-------:|:----------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 |  31:2  |        |         |           | Reserved                                                                                                                                                                                                                  |
-|   1    |   rw   |   0x0   | wrap      | When 0: Chunks occupy contiguous ascending addresses. When 1: Destination address wraps back to the starting address when finishing a chunk.                                                                              |
-|   0    |   rw   |   0x0   | increment | Defines the increment behavior after every DMA write. When 0: Destination address is not changed. All writes are done to the same address. When 1: Destination address is incremented by transfer_width after each write. |
+|   1    |   rw   |   0x0   | wrap      | When 0: each chunk starts where the previous one ended: with INCREMENT = 0, DST_ADDR_LO/HI advance by CHUNK_DATA_SIZE after each chunk; with INCREMENT = 1, writes continue ascending from the end of the previous chunk. When 1: every chunk starts at DST_ADDR_LO/HI. Set INCREMENT = 0 and WRAP = 1 to write every chunk to one fixed address, such as a peripheral FIFO. |
+|   0    |   rw   |   0x0   | increment | Defines the address step within a chunk. When 0: every write of a chunk uses the chunk's start address. When 1: each write is transfer_width bytes above the previous one. WRAP sets where the next chunk starts. |
 
 ## STATUS
 Status indication for DMA data movement.
@@ -603,7 +603,7 @@ The error is cleared by writing the RW1C STATUS.error register.
 |   6    |   ro   |   0x0   | range_valid_error | The DMA enabled memory range is not configured.                                                                                       |
 |   5    |   ro   |   0x0   | base_limit_error  | The base and limit addresses contain an invalid value.                                                                                |
 |   4    |   ro   |   0x0   | bus_error         | The bus transfer returned an error.                                                                                                   |
-|   3    |   ro   |   0x0   | size_error        | TRANSFER_WIDTH encodes an invalid value, TOTAL_DATA_SIZE or CHUNK_SIZE are zero, or inline hashing is not using 32-bit transfer width |
+|   3    |   ro   |   0x0   | size_error        | TRANSFER_WIDTH encodes an invalid value, TOTAL_DATA_SIZE or CHUNK_SIZE are zero, inline hashing is not using 32-bit transfer width, or a start has no bytes left: the bytes already moved reach TOTAL_DATA_SIZE |
 |   2    |   ro   |   0x0   | opcode_error      | Opcode is invalid.                                                                                                                    |
 |   1    |   ro   |   0x0   | dst_addr_error    | Destination address is invalid.                                                                                                       |
 |   0    |   ro   |   0x0   | src_addr_error    | Source address is invalid.                                                                                                            |

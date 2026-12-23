@@ -151,7 +151,7 @@
     { name:    "NumWordsKey"
       type:    "int"
       default: "16"
-      desc:    "Number of words for the secret key"
+      desc:    "Number of words for the secret key. Deprecated: SW key path is for DV only; production uses key manager sideload."
       local:   "true"
     }
     { name:    "NumWordsPrefix"
@@ -486,7 +486,8 @@
         } // f: state_endianness
         { bits: "12"
           name: "sideload"
-          desc: '''Sideloaded Key.
+          resval: "1"
+          desc: '''Sideloaded Key. Deprecated: defaults to 1 (sideload). Set to 0 for DV testing with SW key path only.
 
                 If 1, KMAC uses KeyMgr sideloaded key for SW initiated KMAC
                 operation. KMAC uses the sideloaded key regardless of this
@@ -872,7 +873,7 @@
     } // R: ENTROPY_SEED
     { multireg: {
         name: "KEY_SHARE0"
-        desc: '''KMAC Secret Key
+        desc: '''KMAC Secret Key (deprecated: SW key path is for DV only; production uses key manager sideload).
 
               KMAC secret key can be up to 512 bit.
               Order of the secret key is:
@@ -902,7 +903,7 @@
     } // multireg: KEY_SHARE0
     { multireg: {
         name: "KEY_SHARE1"
-        desc: '''KMAC Secret Key, 2nd share.
+        desc: '''KMAC Secret Key, 2nd share (deprecated: SW key path is for DV only; production uses key manager sideload).
 
               KMAC secret key can be up to 512 bit.
               Order of the secret key is:
@@ -931,7 +932,7 @@
       } // R: KEY_SHARE1
     } // multireg: KEY_SHARE1
     { name: "KEY_LEN"
-      desc: '''Secret Key length in bit.
+      desc: '''Secret Key length in bit (deprecated: SW key path is for DV only; production uses key manager sideload).
 
             This value is used to make encoded secret key in KMAC.
             KMAC supports certain lengths of the secret key. Currently it
